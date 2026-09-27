@@ -1,0 +1,24 @@
+<%# Shared by new.html.erb and edit.html.erb. `location` is passed in as a local. %>
+<%= form_with model: location, class: "form" do |form| %>
+  <% if location.errors.any? %>
+    <div class="flash alert">
+      <strong><%= pluralize(location.errors.count, "problem") %> prevented saving:</strong>
+      <ul>
+        <% location.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label>Name <%= form.text_field :name, required: true, maxlength: 60 %></label>
+  <label>State <%= form.select :state, Location::STATES %></label>
+  <label>Latitude (−44 to −10) <%= form.number_field :latitude, step: 0.0001, required: true %></label>
+  <label>Longitude (112 to 154) <%= form.number_field :longitude, step: 0.0001, required: true %></label>
+  <label>Time zone <%= form.select :timezone, Location::TIMEZONES %></label>
+
+  <div class="actions">
+    <%= form.submit class: "button" %>
+    <%= link_to "Cancel", locations_path %>
+  </div>
+<% end %>

@@ -1,14 +1,18 @@
+# Maps URLs to controller actions. Run `bin/rails routes` to list them all.
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  # Sign in / sign out and password reset (from the authentication generator).
+  resource :session
+  resources :passwords, param: :token
+
+  # /locations CRUD plus two extra POST actions for downloading weather.
+  resources :locations, except: :show do
+    post :refresh, on: :member         # POST /locations/:id/refresh
+    post :refresh_all, on: :collection # POST /locations/refresh_all
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # The dashboard is the home page.
+  root "dashboard#show"
 end

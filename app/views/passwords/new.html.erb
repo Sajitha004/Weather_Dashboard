@@ -1,0 +1,15 @@
+<% content_for :title, "Forgot password" %>
+<div class="card narrow">
+  <h1>Forgot your password?</h1>
+  <p class="muted">Enter your e-mail address and we will send reset instructions.</p>
+
+  <%= form_with url: passwords_path, class: "form" do |form| %>
+    <label>Email address
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+                           placeholder: "you@example.com", value: params[:email_address] %>
+    </label>
+    <%= form.submit "Email reset instructions", class: "button" %>
+  <% end %>
+
+  <p class="small"><%= link_to "Back to sign in", new_session_path %></p>
+</div>
