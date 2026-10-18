@@ -15,8 +15,8 @@ From the unzipped project folder:
 
 ```bash
 bundle install          # install the gems listed in Gemfile.lock
-bin/rails db:setup      # create the SQLite database and load the demo accounts and 9 locations
-bin/rails server        # start the app, then open http://localhost:3000
+ruby bin/rails db:setup # create the SQLite database and load the demo accounts and 9 locations
+ruby bin/rails server   # start the app, then open http://localhost:3000
 ```
 
 Sign in with one of the demo accounts:
@@ -31,8 +31,8 @@ more than 6 hours old. Administrators can also refresh, add, edit and delete loc
 ## Other commands
 
 ```bash
-bin/rails forecasts:refresh     # download the weather for every location
-bin/rails forecasts:benchmark   # compare sequential and threaded downloads
-bundle exec rspec               # run the automated tests
-bundle exec rubocop             # check the code style
+ruby bin/rails forecasts:refresh   # download the weather for every location
+ruby bin/rails forecasts:benchmark # compare sequential and threaded downloads
+bundle exec rspec                  # run the automated tests
+bundle exec rubocop                # check the code style
 ```
