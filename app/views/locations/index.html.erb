@@ -1,0 +1,47 @@
+<% content_for :title, "Locations" %>
+
+<div class="page-head">
+  <div>
+    <h1>Locations</h1>
+    <p class="muted"><%= pluralize(@locations.size, "location") %> tracked</p>
+  </div>
+  <% if Current.user.admin? %>
+    <div class="actions">
+      <%= button_to "Refresh all (concurrent)", refresh_all_locations_path, class: "button secondary" %>
+      <%= link_to "Add location", new_location_path, class: "button" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th><th>State</th><th>Coordinates</th><th>Time zone</th><th>Last refreshed</th>
+        <% if Current.user.admin? %><th>Actions</th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% @locations.each do |location| %>
+        <tr>
+          <td><%= link_to location.name, root_path(location_id: location) %></td>
+          <td><%= location.state %></td>
+          <td><%= location.coordinates %></td>
+          <td><%= location.timezone %></td>
+          <td><%= location.last_refreshed_at&.strftime("%-d %b %H:%M") || "never" %></td>
+          <% if Current.user.admin? %>
+            <td class="row-actions">
+              <%= button_to "Refresh", refresh_location_path(location), class: "link-button" %>
+              <%= link_to "Edit", edit_location_path(location) %>
+              <%= button_to "Delete", location_path(location), method: :delete, class: "link-button danger",
+                            form: { data: { turbo_confirm: "Delete #{location} and all its forecasts?" } } %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% unless Current.user.admin? %>
+    <p class="muted small">You are signed in as a viewer, so locations are read-only.</p>
+  <% end %>
+</div>

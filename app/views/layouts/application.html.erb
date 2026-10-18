@@ -11,9 +11,6 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -24,6 +21,33 @@
   </head>
 
   <body>
-    <%= yield %>
+    <%# Navigation bar - only shown once someone has signed in. %>
+    <% if Current.user %>
+      <header class="topbar">
+        <%= link_to "Australian Weather Dashboard", root_path, class: "brand" %>
+        <nav>
+          <%= link_to "Dashboard", root_path %>
+          <%= link_to "Locations", locations_path %>
+        </nav>
+        <div class="who">
+          <span><%= Current.user.email_address %></span>
+          <span class="badge <%= Current.user.role %>"><%= Current.user.role.capitalize %></span>
+          <%= button_to "Sign out", session_path, method: :delete, class: "link-button" %>
+        </div>
+      </header>
+    <% end %>
+
+    <main class="container">
+      <%# Flash messages set by redirect_to ..., notice:/alert: %>
+      <% flash.each do |type, message| %>
+        <div class="flash <%= type %>"><%= message %></div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <footer class="footer">
+      Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0) &middot; CSP3341 demonstration application
+    </footer>
   </body>
 </html>

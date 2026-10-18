@@ -1,0 +1,90 @@
+<% content_for :title, "Dashboard" %>
+
+<% if @location.nil? %>
+  <div class="card">
+    <h1>No locations yet</h1>
+    <p>Run <code>bin/rails db:seed</code>, or ask an administrator to add a location.</p>
+  </div>
+<% else %>
+  <div class="page-head">
+    <div>
+      <h1><%= @location %></h1>
+      <p class="muted">
+        <%= @location.coordinates %> &middot; <%= @location.timezone %> &middot;
+        Last refreshed: <%= @location.last_refreshed_at ? time_ago_in_words(@location.last_refreshed_at) + " ago" : "never" %>
+      </p>
+    </div>
+
+    <div class="actions">
+      <%# GET form: changing the drop-down reloads the page for that location. %>
+      <%= form_with url: root_path, method: :get, data: { turbo: false } do |form| %>
+        <%= form.select :location_id, options_from_collection_for_select(@locations, :id, :to_s, @location.id),
+                        {}, onchange: "this.form.submit()" %>
+        <noscript><%= form.submit "Show" %></noscript>
+      <% end %>
+
+      <% if Current.user.admin? %>
+        <%= button_to "Refresh from Open-Meteo", refresh_location_path(@location), class: "button" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @forecasts.empty? %>
+    <div class="card">
+      <%# Reached only when the automatic download in DashboardController failed. %>
+      <p>No current weather is available for <%= @location %> because the automatic download
+        did not succeed. Please try again later.</p>
+    </div>
+  <% else %>
+    <% today = @forecasts.find { |f| f.forecast_date == @today } %>
+    <% if today %>
+      <section class="stats">
+        <div class="stat"><span>Today min</span><strong><%= reading(today.temp_min_c, "°C") %></strong></div>
+        <div class="stat"><span>Today max</span><strong><%= reading(today.temp_max_c, "°C") %></strong></div>
+        <div class="stat"><span>Rainfall</span><strong><%= reading(today.rainfall_mm, "mm") %></strong></div>
+        <div class="stat"><span>Mean humidity</span><strong><%= reading(today.humidity_pct, "%", precision: 0) %></strong></div>
+      </section>
+    <% end %>
+
+    <section class="charts">
+      <div class="card">
+        <h2>Daily temperature (°C)</h2>
+        <%= line_chart [
+              { name: "Maximum", data: Forecast.series(@forecasts, :temp_max_c) },
+              { name: "Minimum", data: Forecast.series(@forecasts, :temp_min_c) }
+            ], suffix: "°C", colors: [ "#d9480f", "#1c7ed6" ], height: "260px" %>
+      </div>
+      <div class="card">
+        <h2>Daily rainfall (mm)</h2>
+        <%= column_chart Forecast.series(@forecasts, :rainfall_mm), suffix: " mm", colors: [ "#1971c2" ], height: "260px" %>
+      </div>
+      <div class="card">
+        <h2>Mean relative humidity (%)</h2>
+        <%= line_chart Forecast.series(@forecasts, :humidity_pct), suffix: "%", min: 0, max: 100,
+                       colors: [ "#2f9e44" ], height: "260px" %>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Last 7 days and next 7 days</h2>
+      <table class="table">
+        <thead>
+          <tr><th>Date</th><th>Min</th><th>Max</th><th>Range</th><th>Rainfall</th><th>Humidity</th></tr>
+        </thead>
+        <tbody>
+          <% @forecasts.each do |forecast| %>
+            <tr class="<%= day_class(forecast.forecast_date, @today) %>">
+              <td><%= forecast.forecast_date.strftime("%a %-d %b") %><%= " (today)" if forecast.forecast_date == @today %></td>
+              <td><%= reading(forecast.temp_min_c, "°C") %></td>
+              <td><%= reading(forecast.temp_max_c, "°C") %></td>
+              <td><%= reading(forecast.range_c, "°C") %></td>
+              <td><%= reading(forecast.rainfall_mm, "mm") %></td>
+              <td><%= reading(forecast.humidity_pct, "%", precision: 0) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <p class="muted small">Grey rows are observed history; white rows are forecast. Humidity is the mean of Open-Meteo's hourly readings.</p>
+    </section>
+  <% end %>
+<% end %>
