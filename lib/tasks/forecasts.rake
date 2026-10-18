@@ -19,7 +19,7 @@ namespace :forecasts do
     puts format("Refreshed %d locations in %.2f s", results.size, now.call - started)
   end
 
-  desc "Compare sequential and threaded downloads (evidence for the concurrency section)"
+  desc "Compare sequential and threaded downloads"
   task benchmark: :environment do
     fetchers = Location.order(:name).map { |location| ForecastFetcher.new(location) }
 
