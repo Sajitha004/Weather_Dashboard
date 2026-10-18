@@ -31,8 +31,9 @@
 
   <% if @forecasts.empty? %>
     <div class="card">
-      <p>No weather has been downloaded for <%= @location %> yet.
-        <%= Current.user.admin? ? "Press “Refresh from Open-Meteo”." : "Ask an administrator to refresh it." %></p>
+      <%# Reached only when the automatic download in DashboardController failed. %>
+      <p>No current weather is available for <%= @location %> because the automatic download
+        did not succeed. Please try again later.</p>
     </div>
   <% else %>
     <% today = @forecasts.find { |f| f.forecast_date == @today } %>

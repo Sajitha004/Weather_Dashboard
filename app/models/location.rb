@@ -6,6 +6,9 @@ class Location < ApplicationRecord
     Australia/Sydney Australia/Melbourne Australia/Hobart
   ].freeze
 
+  # Weather older than this is downloaded again automatically when the dashboard is opened.
+  STALE_AFTER = 6.hours
+
   # One location has many daily forecasts; deleting a location deletes them too.
   has_many :forecasts, -> { order(:forecast_date) }, dependent: :destroy
 
@@ -31,4 +34,7 @@ class Location < ApplicationRecord
 
   # When the data was last downloaded (nil if never).
   def last_refreshed_at = forecasts.maximum(:fetched_at)
+
+  # True when the weather has never been downloaded or is older than STALE_AFTER.
+  def stale? = last_refreshed_at.nil? || last_refreshed_at < STALE_AFTER.ago
 end
